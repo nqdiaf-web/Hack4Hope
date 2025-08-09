@@ -1,0 +1,48 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card">
+  <h1>Search Similar Cases Worldwide</h1>
+  <form method="get" class="filter-grid">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by markers, outcomes, notes" />
+    <select name="region">
+      {% for r in regions %}
+      <option value="{{ '' if r=='All' else r }}" {% if selected_region==r %}selected{% endif %}>{{ r }}</option>
+      {% endfor %}
+    </select>
+    <select name="subtype">
+      {% for s in subtypes %}
+      <option value="{{ '' if s=='All' else s }}" {% if selected_subtype==s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <select name="age_range">
+      {% for a in age_ranges %}
+      <option value="{{ '' if a=='All' else a }}" {% if selected_age_range==a %}selected{% endif %}>{{ a }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+
+  <ul class="list">
+    {% for c in results %}
+    <li>
+      <div class="list-item">
+        <div>
+          <div class="bold">{{ c.cancer_subtype }} • {{ c.age_range }} • {{ c.sex }} • {{ c.region }}</div>
+          <div class="muted">Variants: {{ ', '.join(c.genomic_variants) }}</div>
+          <div class="muted">Outcome: {{ c.outcome_text or '—' }}</div>
+        </div>
+        <div>
+          <form method="post" action="{{ url_for('experts') }}">
+            <input type="hidden" name="to_doctor_id" value="{{ c.doctor_id }}" />
+            <input type="hidden" name="body" value="Hello, I would like to learn more about your case {{ c.id }} ({{ c.cancer_subtype }})." />
+            <button class="btn-outline" type="submit">Contact Provider</button>
+          </form>
+        </div>
+      </div>
+    </li>
+    {% else %}
+    <li class="muted">No results. Try adjusting filters.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

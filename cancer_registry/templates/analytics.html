@@ -1,0 +1,56 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <h1>Global Insights</h1>
+    <h3>Cancer Subtype Distribution</h3>
+    <canvas id="subtypeChart" height="140"></canvas>
+    <h3 style="margin-top: 24px;">AI-Predicted Outcomes (Global)</h3>
+    <div class="stats">
+      <div class="stat"><span>Response</span><strong>{{ (ai_stats.response * 100)|round(1) }}%</strong></div>
+      <div class="stat"><span>Stable</span><strong>{{ (ai_stats.stable * 100)|round(1) }}%</strong></div>
+      <div class="stat"><span>Progression</span><strong>{{ (ai_stats.progression * 100)|round(1) }}%</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Global Heatmap</h2>
+    <div id="map" style="height: 360px; border-radius: 12px;"></div>
+  </div>
+</div>
+
+<script>
+  const subtypeData = {
+    labels: [{% for s,c in subtype_counts %}'{{ s }}',{% endfor %}],
+    datasets: [{ label: 'Cases', data: [{% for s,c in subtype_counts %}{{ c }},{% endfor %}], backgroundColor: ['#2563eb','#60a5fa'] }]
+  };
+  new Chart(document.getElementById('subtypeChart'), { type: 'bar', data: subtypeData, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
+
+  // Simulated region heatmap using Leaflet circles
+  const regionCounts = {
+    {% for r,c in region_counts %}
+    "{{ r }}": {{ c }},
+    {% endfor %}
+  };
+  const regionCoords = {
+    "North America": [39.8, -98.6],
+    "Europe": [54.5, 15.3],
+    "Asia": [34.0, 100.6],
+    "South America": [-14.2, -58.4],
+    "Africa": [1.6, 17.3],
+    "Oceania": [-25.3, 133.8]
+  };
+  const map = L.map('map').setView([20, 0], 2);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 5,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+  Object.keys(regionCounts).forEach(r => {
+    const count = regionCounts[r] || 0;
+    const radius = 200000 + count * 20000;
+    if (regionCoords[r]) {
+      L.circle(regionCoords[r], { color: '#2563eb', fillColor: '#60a5fa', fillOpacity: 0.4, radius }).addTo(map).bindPopup(r + ': ' + count + ' cases');
+    }
+  });
+</script>
+{% endblock %}
