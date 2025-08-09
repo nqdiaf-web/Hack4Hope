@@ -1,0 +1,47 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <h1>Connect with Experts</h1>
+    <ul class="list">
+      {% for d in experts %}
+      <li>
+        <div class="list-item">
+          <div>
+            <div class="bold">Dr. {{ d.last_name }}</div>
+            <div class="muted">{{ d.hospital }} • {{ d.region }} • Verified: {{ 'Yes' if d.verified else 'No' }}</div>
+          </div>
+          <div>
+            <form method="post" class="inline">
+              <input type="hidden" name="to_doctor_id" value="{{ d.id }}"/>
+              <input type="text" name="body" placeholder="Message Dr. {{ d.last_name }}" required />
+              <button class="btn" type="submit">Send</button>
+            </form>
+          </div>
+        </div>
+      </li>
+      {% else %}
+      <li class="muted">No experts found.</li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Recent Messages</h2>
+    <ul class="list">
+      {% for m in recent_msgs %}
+      <li>
+        <div class="list-item">
+          <div class="muted small">{{ m.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+          <div>
+            <div class="bold">From {{ 'You' if m.from_doctor_id==me.id else 'Dr. ' ~ (experts + [me] | selectattr('id','equalto', m.from_doctor_id) | first).last_name }} to {{ 'You' if m.to_doctor_id==me.id else 'Dr. ' ~ (experts + [me] | selectattr('id','equalto', m.to_doctor_id) | first).last_name }}</div>
+            <div>{{ m.body }}</div>
+          </div>
+        </div>
+      </li>
+      {% else %}
+      <li class="muted">No messages yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

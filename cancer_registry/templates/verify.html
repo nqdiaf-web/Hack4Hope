@@ -1,0 +1,16 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card center">
+  <div class="spinner"></div>
+  <h2>Verifying your credentials with {{ partner_name }}...</h2>
+  {% if verified %}
+  <p class="success">Success! You are verified. Redirecting to your dashboard...</p>
+  <meta http-equiv="refresh" content="1.6;url={{ url_for('dashboard') }}" />
+  {% else %}
+  <p class="error">Verification failed. Please check your Medical ID, Hospital, and Region.</p>
+  <div class="form-actions">
+    <a href="{{ url_for('login') }}" class="btn-outline">Try Again</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

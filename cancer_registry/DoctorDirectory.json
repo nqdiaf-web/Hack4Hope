@@ -1,0 +1,8 @@
+[
+  {"medical_id": "MD-1001", "last_name": "Patel", "hospital": "Global Cancer Center", "region": "North America", "email": "patel@example.org"},
+  {"medical_id": "MD-1002", "last_name": "Garcia", "hospital": "St. Mary Hospital", "region": "Europe", "email": "garcia@example.org"},
+  {"medical_id": "MD-1003", "last_name": "Wang", "hospital": "Beijing Oncology Institute", "region": "Asia", "email": "wang@example.org"},
+  {"medical_id": "MD-1004", "last_name": "Okafor", "hospital": "Lagos Medical Center", "region": "Africa", "email": "okafor@example.org"},
+  {"medical_id": "MD-1005", "last_name": "Silva", "hospital": "Sao Paulo Oncology Clinic", "region": "South America", "email": "silva@example.org"},
+  {"medical_id": "MD-1006", "last_name": "Smith", "hospital": "Sydney Cancer Institute", "region": "Oceania", "email": "smith@example.org"}
+]

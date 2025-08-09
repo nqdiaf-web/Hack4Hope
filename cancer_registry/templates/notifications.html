@@ -1,0 +1,30 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="card">
+  <h1>Notifications</h1>
+  <ul class="list">
+    {% for n in notifications %}
+    <li>
+      <div class="list-item">
+        <div>
+          <div class="bold">{{ n.title }}</div>
+          <div class="muted">{{ n.body }}</div>
+          <div class="muted small">{{ n.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+        </div>
+        <div>
+          {% if not n.is_read %}
+          <form method="post" action="{{ url_for('mark_notification_read', notif_id=n.id) }}">
+            <button class="btn" type="submit">Mark Read</button>
+          </form>
+          {% else %}
+          <span class="badge">Read</span>
+          {% endif %}
+        </div>
+      </div>
+    </li>
+    {% else %}
+    <li class="muted">No notifications.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

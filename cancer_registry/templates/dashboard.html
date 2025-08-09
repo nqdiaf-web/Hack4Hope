@@ -1,0 +1,65 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <h1>Welcome {{ doctor.display_name() }}</h1>
+      <p class="muted">Verified: {{ 'Yes' if doctor.verified else 'No' }} • {{ doctor.hospital }} • {{ doctor.region }}</p>
+      <a href="{{ url_for('add_case') }}" class="btn">Add New Case</a>
+    </div>
+
+    <div class="card">
+      <h2>Recent Cases</h2>
+      <ul class="list">
+        {% for c in my_cases %}
+        <li>
+          <div class="list-item">
+            <div>
+              <div class="bold">{{ c.cancer_subtype }} • {{ c.age_range }} • {{ c.sex }}</div>
+              <div class="muted">Variants: {{ ', '.join(c.genomic_variants) }} • Outcome: {{ c.outcome_text or '—' }}</div>
+            </div>
+            <div class="muted small">{{ c.created_at.strftime('%Y-%m-%d') }}</div>
+          </div>
+        </li>
+        {% else %}
+        <li class="muted">No cases yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Your Cases by Subtype</h2>
+      <canvas id="mySubtypeChart" height="120"></canvas>
+    </div>
+
+    <div class="card">
+      <h2>Global Subtype Distribution</h2>
+      <canvas id="globalSubtypeChart" height="120"></canvas>
+    </div>
+
+    <div class="card">
+      <h2>AI-Predicted Outcomes (Global)</h2>
+      <div class="stats">
+        <div class="stat"><span>Response</span><strong>{{ (ai_stats.response * 100)|round(1) }}%</strong></div>
+        <div class="stat"><span>Stable</span><strong>{{ (ai_stats.stable * 100)|round(1) }}%</strong></div>
+        <div class="stat"><span>Progression</span><strong>{{ (ai_stats.progression * 100)|round(1) }}%</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const myData = {
+    labels: [{% for s,c in my_counts_by_subtype %}'{{ s }}',{% endfor %}],
+    datasets: [{ label: 'Your Cases', data: [{% for s,c in my_counts_by_subtype %}{{ c }},{% endfor %}], backgroundColor: ['#60a5fa','#93c5fd'] }]
+  };
+  const globalData = {
+    labels: [{% for s,c in global_counts_by_subtype %}'{{ s }}',{% endfor %}],
+    datasets: [{ label: 'Global Cases', data: [{% for s,c in global_counts_by_subtype %}{{ c }},{% endfor %}], backgroundColor: ['#2563eb','#60a5fa'] }]
+  };
+  new Chart(document.getElementById('mySubtypeChart'), { type: 'bar', data: myData, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
+  new Chart(document.getElementById('globalSubtypeChart'), { type: 'bar', data: globalData, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
+</script>
+{% endblock %}
